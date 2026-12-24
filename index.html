@@ -144,9 +144,8 @@ body{margin:0;background:var(--papel);color:var(--grafite);font:500 20px/1.5 var
 .cv .retrato{display:block;width:min(100%,520px);height:auto;margin:0 auto}
 .cv .aneis{display:block;width:76px;margin:36px auto 18px;fill:none;stroke:var(--eucalipto);stroke-width:1;stroke-linejoin:round}
 .cv .bilhete .lead{font-size:22px}
-.cv .assina{margin-top:30px!important;font-size:36px;line-height:1.2;font-style:italic;color:var(--eucalipto)}
 /* tela estreita: título, retrato e depois o texto */
-@media(max-width:899px){.cv .bilhete{display:flex;flex-direction:column}.cv .bilhete .txt{display:contents}.cv .bilhete .retrato{order:1;margin-top:32px}.cv .bilhete .lead,.cv .bilhete .assina{order:2}}
+@media(max-width:899px){.cv .bilhete{display:flex;flex-direction:column}.cv .bilhete .txt{display:contents}.cv .bilhete .retrato{order:1;margin-top:32px}.cv .bilhete .lead{order:2}}
 @media(max-width:699px){.cv .bilhete{padding-top:28px}.cv .retrato{width:calc(100% + 32px);margin-inline:-16px}}
 @media(min-width:900px){.cv .bilhete{display:grid;grid-template-columns:minmax(0,520px) minmax(0,480px);justify-content:center;align-items:center;gap:72px}.cv .aneis{margin-top:0}}
 /* Versículo: colunas da aquarela nas laterais, texto no meio */
@@ -155,12 +154,13 @@ body{margin:0;background:var(--papel);color:var(--grafite);font:500 20px/1.5 var
 .cv .salmo .e{left:0}.cv .salmo .d{right:0}
 .cv .salmo blockquote{margin:0 auto;font-size:clamp(28px,3.3vw,44px);line-height:1.3;font-style:italic;text-wrap:balance}
 .cv .salmo cite{display:block;margin-top:18px;font-size:20px;font-style:normal;color:var(--cinza)}
-/* no celular a paisagem é uma só: as duas metades se sobrepõem no lago e o texto ocupa o céu, ao lado do ramo */
+/* no celular o texto fica centralizado no céu; as duas metades se encontram no lago e são cortadas nas bordas da tela */
 @media(max-width:699px){
-.cv .salmo{padding:0;height:134vw}
-.cv .salmo img{width:80vw}
-.cv .salmo .d{right:auto;left:52vw}
-.cv .salmo blockquote{position:absolute;left:38vw;right:5vw;top:5vw;margin:0;font-size:6.9vw;line-height:1.24}
+.cv .salmo{padding:0;height:136vw}
+.cv .salmo img{width:88vw}
+.cv .salmo .e{left:-18vw}
+.cv .salmo .d{right:auto;left:40vw;-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
+.cv .salmo blockquote{position:absolute;left:27vw;width:46vw;top:8vw;margin:0;font-size:6.9vw;line-height:1.24;text-wrap:wrap}
 .cv .salmo cite{margin-top:3vw;font-size:max(17px,4.7vw)}
 }
 @media(min-width:700px){.cv .salmo{display:grid;place-items:center;min-height:40vw;padding-block:48px}.cv .salmo img{width:27.5vw}.cv .salmo blockquote{width:42vw}}
@@ -200,7 +200,7 @@ body{margin:0;background:var(--papel);color:var(--grafite);font:500 20px/1.5 var
 .cv .capa:focus,.cv .capa button:focus-visible{outline:0}
 .cv .capa button:focus-visible .btn{outline:2px solid var(--eucalipto);outline-offset:4px}
 @media(min-width:700px){.cv .capa img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}}
-@media(max-width:699px){.cv .salmo .d{-webkit-mask-image:linear-gradient(transparent 37%,#000 46%);mask-image:linear-gradient(transparent 37%,#000 46%)}.cv .olho{gap:12px;font-size:16px;letter-spacing:.14em}.cv .olho::before,.cv .olho::after{width:28px}}
+@media(max-width:699px){.cv .olho{gap:12px;font-size:16px;letter-spacing:.14em}.cv .olho::before,.cv .olho::after{width:28px}}
 /* Nossa música */
 .cv .musica{padding:0 28px 64px;text-align:center}
 .cv .musica p{margin:0;font-size:18px;font-style:italic;color:var(--cinza)}
@@ -436,7 +436,7 @@ var S = {
   '</section>'},
  bilhete:function(){return '<section class="bilhete"><img class="retrato" src="'+IMG.retrato+'" width="1122" height="1402" alt="Aquarela de '+primeiro(DADOS.noiva)+' sorrindo para '+primeiro(DADOS.noivo)+', com a vila e o lago ao fundo"><div class="txt">'+
   svg('aneis','0 0 64 48','<circle cx="24" cy="29" r="15"/><circle cx="40" cy="29" r="15"/><path d="M19 9l2.500-4h5L29 9l-5 5.500zM19 9h10"/>')+olho('Nosso convite')+'<h2>Um dia para <em>guardar</em></h2>'+
-  '<p class="lead">Queremos você com a gente no dia em que vamos dizer sim. Será uma alegria celebrar esse começo ao seu lado.</p><p class="assina">'+primeiro(DADOS.noiva)+' &amp; '+primeiro(DADOS.noivo)+'</p></div></section>'},
+  '<p class="lead">Queremos você com a gente no dia em que vamos dizer sim. Será uma alegria celebrar esse começo ao seu lado.</p></div></section>'},
  versiculo:function(){return '<section class="salmo"><img class="e" src="'+IMG['lado-e']+'" alt=""><img class="d" src="'+IMG['lado-d']+'" alt=""><blockquote>“Sim, coisas grandiosas fez o Senhor por nós, por isso estamos alegres.”<cite>Salmos 126:3</cite></blockquote></section>'},
  musica:function(op){return DADOS.musica?'<section class="musica" id="musica"><p>Nossa música</p><div class="toca">'+(op.mapa===false?'<span>O vídeo aparece no site.</span>':'<div id="player"></div>')+'</div></section>':''},
  contagem:function(){return '<section class="conta"><h2>Falta pouco para o nosso sim</h2><ul>'+['dias','horas','minutos','segundos'].map(function(u){return '<li><b data-u="'+u+'">0</b><span>'+u+'</span></li>'}).join('')+'</ul></section>'},
@@ -482,7 +482,7 @@ function musica(root){
 function efeitos(root){
   if(!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return function(){};
   var TIPOS=[['.retrato,footer .beijo','tinta'],['.salmo .e','esq'],['.salmo .d','dir'],['.olho,.aneis','traco'],
-    ['.abre h1,.pais,.quando,h2,.lead,.assina,.salmo blockquote,.conta li,.cartao,.tipo,.evitar h3,.evitar li,.rsvp .btn,.secoes,.itens li,.sacola,footer .fecho,.espera','sobe']];
+    ['.abre h1,.pais,.quando,h2,.lead,.salmo blockquote,.conta li,.cartao,.tipo,.evitar h3,.evitar li,.rsvp .btn,.secoes,.itens li,.sacola,footer .fecho,.espera','sobe']];
   var alvos=[];
   TIPOS.forEach(function(t){root.querySelectorAll(t[0]).forEach(function(e){e.classList.add('esp');e.dataset.ef=t[1];alvos.push(e)})});
   root.addEventListener('animationend',function(e){if(e.target.classList.contains('vem')){e.target.classList.remove('vem');e.target.style.removeProperty('--d')}});

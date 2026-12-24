@@ -192,6 +192,13 @@ body{margin:0;background:var(--papel);color:var(--grafite);font:500 20px/1.5 var
 .cv .capa button:focus-visible .btn{outline:2px solid var(--eucalipto);outline-offset:4px}
 @media(min-width:700px){.cv .capa img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}}
 @media(max-width:699px){.cv .salmo .d{-webkit-mask-image:linear-gradient(transparent,#000 16%);mask-image:linear-gradient(transparent,#000 16%)}.cv .olho{gap:12px;font-size:16px;letter-spacing:.14em}.cv .olho::before,.cv .olho::after{width:28px}}
+/* Nossa música */
+.cv .musica{padding-top:0;text-align:center}
+.cv .toca{display:grid;place-items:center;max-width:560px;min-height:178px;margin:32px auto 0;padding:12px;border:2px solid var(--eucalipto)}
+.cv .toca iframe{display:block;width:100%}
+.cv .som span{display:none}
+.cv .som.chama{width:auto;padding:0 18px;border-radius:24px}
+.cv .som.chama span{display:inline;margin-left:8px;font-size:18px}
 </style></head><body><main id="convite"></main>
 <script>
 (function(){
@@ -208,7 +215,7 @@ var DADOS = {
   local: { nome: 'Spazio Villa Régia', cidade: 'Vicente Pires, Brasília · DF',
            busca: 'Spazio Villa Regia, Vicente Pires, Brasília',   // o que o mapa procura
            maps: 'https://www.google.com/maps/place/Spazio+Villa+Regia/@-15.7897197,-48.0041965,17z/data=!3m1!4b1!4m6!3m5!1s0x935a3160949a5751:0x1779fc2a3259d303!8m2!3d-15.7897197!4d-48.0016216!16s%2Fg%2F11b63f41w5' },
-  musica: "musica.mp3",                         // arquivo de áudio; vazio = sem música. Piano composto para este convite, com amostras Salamander Grand Piano de Alexander Holm (CC BY 3.0)
+  musica: 'spotify:track:34gCuhDGsG4bRPIf9bb02f',   // faixa no Spotify, tocada pelo player oficial; vazio = sem música
   agenda: 'casamento.ics',                                   // arquivo .ics; vazio = gerado pelo próprio convite
   // confirmação de presença: vai para o WhatsApp da cerimonialista, com a mensagem pronta
   confirmar: { ate: '03/01', whatsapp: atob('NDgyMjIwNDkxNjU1').split('').reverse().join(''), mensagem: 'Confirmo presença no casamento de Bárbara e Lucas. Nome, acompanhantes e idades das crianças:' },
@@ -401,6 +408,7 @@ var S = {
   svg('aneis','0 0 64 48','<circle cx="24" cy="29" r="15"/><circle cx="40" cy="29" r="15"/><path d="M19 9l2.500-4h5L29 9l-5 5.500zM19 9h10"/>')+olho('Nosso convite')+'<h2>Um dia para <em>guardar</em></h2>'+
   '<p class="lead">Queremos você com a gente no dia em que vamos dizer sim. Será uma alegria celebrar esse começo ao seu lado.</p><p class="assina">'+primeiro(DADOS.noiva)+' &amp; '+primeiro(DADOS.noivo)+'</p></div></section>'},
  versiculo:function(){return '<section class="salmo"><img class="e" src="'+IMG['lado-e']+'" alt=""><img class="d" src="'+IMG['lado-d']+'" alt=""><blockquote>“Sim, coisas grandiosas fez o Senhor por nós, por isso estamos alegres.”<cite>Salmos 126:3</cite></blockquote></section>'},
+ musica:function(op){return DADOS.musica?'<section class="musica" id="musica">'+olho('Para ouvir')+'<h2>Nossa <em>música</em></h2><div class="toca">'+(op.mapa===false?'<span>O player do Spotify aparece no site do convite.</span>':'<div id="spotify"></div>')+'</div></section>':''},
  contagem:function(){return '<section class="conta"><h2>Falta pouco para o nosso sim</h2><ul>'+['dias','horas','minutos','segundos'].map(function(u){return '<li><b data-u="'+u+'">0</b><span>'+u+'</span></li>'}).join('')+'</ul></section>'},
  local:function(op){var l=DADOS.local;return '<section class="local">'+olho('O grande dia')+'<h2>A <em>cerimônia</em></h2><div class="cartao"><div>'+
   '<p class="hora">'+hora().replace('h','<i>h</i>')+'</p><p class="data">'+fmt({weekday:'long'})+', '+dia()+'</p><hr><p class="nome">'+l.nome+'</p><p>'+l.cidade+'</p>'+
@@ -417,27 +425,38 @@ var S = {
   '<button type="button" class="btn ver" id="ver" hidden></button><div class="sacola" id="sacola" aria-live="polite"></div></section>'},
  rodape:function(){return '<footer><div class="fecho"><p aria-label="'+casal()+'">'+nomes()+'</p></div>'+'<img class="beijo" loading="lazy" width="1671" height="941" src="'+IMG.beijo+'" alt="Aquarela dos noivos se beijando em uma varanda, com o lago e a vila ao fundo">'+'<p class="espera">Esperamos você em '+dia()+'.</p></footer>'}
 };
-var ORDEM=['abertura','bilhete','versiculo','contagem','local','traje','confirmacao','presentes','rodape'];
+var ORDEM=['abertura','bilhete','musica','versiculo','contagem','local','traje','confirmacao','presentes','rodape'];
 
-/* envelope de entrada: o toque para abrir também libera o som, que os navegadores bloqueiam antes disso */
+/* player do Spotify: o toque em "Abrir convite" pede para tocar; se o navegador bloquear, o botão do canto chama o convidado */
+function musica(root){
+  var c=null,tocando=false,pedido=false,aviso=0,bt=document.createElement('button');
+  bt.type='button';bt.className='som';bt.hidden=true;bt.innerHTML='<i></i><i></i><i></i><i></i><span>Tocar música</span>';
+  var pinta=function(){bt.classList.toggle('on',tocando);bt.setAttribute('aria-label',tocando?'Pausar a música':'Tocar a música');if(tocando)bt.classList.remove('chama')};
+  var tocar=function(falhou){pedido=true;if(c)c.play();clearTimeout(aviso);aviso=setTimeout(function(){if(!tocando)falhou()},4000)};
+  var chama=function(){bt.classList.add('chama')};
+  var mostra=function(){chama();root.querySelector('#musica').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})};
+  window.onSpotifyIframeApiReady=function(api){
+    api.createController(root.querySelector('#spotify'),{uri:DADOS.musica,width:'100%',height:152},function(x){
+      c=x;
+      x.addListener('ready',function(){if(pedido&&!tocando)x.play()});
+      x.addListener('playback_update',function(e){tocando=!e.data.isPaused;pinta()});
+    });
+  };
+  var js=document.createElement('script');js.src='https://open.spotify.com/embed/iframe-api/v1';js.async=true;document.head.appendChild(js);
+  bt.onclick=function(){if(tocando){pedido=false;c.pause()}else tocar(mostra)};
+  pinta();root.appendChild(bt);
+  return function(){bt.hidden=false;tocar(chama)};
+}
+/* envelope de entrada */
 function envelope(root){
-  var capa=document.createElement('div'),som=null,bt=null,raiz=document.documentElement,quer=false;
+  var capa=document.createElement('div'),raiz=document.documentElement,toca=DADOS.musica?musica(root):null;
   capa.className='capa';capa.setAttribute('role','dialog');capa.setAttribute('aria-modal','true');capa.setAttribute('aria-label','Convite de '+casal());
   capa.innerHTML='<button type="button"><img src="'+IMG.envelope+'" alt="Envelope com o lacre B L"><span class="btn">Abrir convite</span>'+(DADOS.musica?'<small>O convite abre com música</small>':'')+'</button>';
   root.appendChild(capa);raiz.style.overflow='hidden';
   [].forEach.call(root.children,function(e){if(e!==capa)e.inert=true});
-  if(DADOS.musica){
-    som=new Audio(DADOS.musica);som.loop=true;som.preload='auto';
-    bt=document.createElement('button');bt.type='button';bt.className='som';bt.hidden=true;bt.innerHTML='<i></i><i></i><i></i><i></i>';
-    var pinta=function(){var on=!som.paused;bt.classList.toggle('on',on);bt.setAttribute('aria-label',on?'Pausar a música':'Tocar a música')};
-    som.onplay=som.onpause=pinta;pinta();
-    bt.onclick=function(){quer=som.paused;quer?som.play().catch(pinta):som.pause()};
-    document.addEventListener('visibilitychange',function(){if(document.hidden)som.pause();else if(quer)som.play().catch(pinta)});
-    root.appendChild(bt);
-  }
   capa.firstChild.onclick=function(){
     this.onclick=null;
-    if(som){quer=true;som.play().catch(function(){quer=false});bt.hidden=false}
+    if(toca)toca();
     [].forEach.call(root.children,function(e){e.inert=false});raiz.style.overflow='';scrollTo(0,0);
     capa.classList.add('abre-capa');setTimeout(function(){capa.remove()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:1100);
     var h=root.querySelector('h1');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}

@@ -90,6 +90,9 @@ body{margin:0;background:var(--papel);color:var(--grafite);font:500 20px/1.5 var
 .cv .chave{padding:16px;background:var(--papel);text-align:center}
 .cv .chave small{display:block;font-size:18px;color:var(--cinza)}
 .cv .chave b{font-weight:500;font-size:28px;line-height:1.3;white-space:nowrap;user-select:all}
+.cv .btn.vazado{background:none;color:var(--grafite)}
+.cv .btn.vazado:hover{background:var(--eucalipto);border-color:var(--eucalipto);color:var(--papel)}
+.cv .cartao-pag{display:grid;gap:12px;margin-top:28px;padding-top:28px;border-top:var(--fio-1)}
 .cv .nota{font-size:18px;line-height:1.4;text-align:center;text-wrap:balance}
 
 .cv footer{border-top:var(--fio-1);text-align:center;padding:var(--faixa) 28px}
@@ -251,6 +254,7 @@ var DADOS = {
   confirmar: { ate: '03/01', whatsapp: atob('NDgyMjIwNDkxNjU1').split('').reverse().join(''), mensagem: 'Confirmo presença no casamento de Bárbara e Lucas. Nome, acompanhantes e idades das crianças:' },
   whatsapp: atob('MTExMDIzOTk5MTY1NQ==').split('').reverse().join(''),                                 // DDI+DDD+número, só dígitos: 5561999999999
   pix: { chave: '+'+atob('MTExMDIzOTk5MTY1NQ==').split('').reverse().join(''), nome: 'Barbara e Lucas', cidade: 'Brasilia', titular: '' },  // celular como +55...; titular = nome completo de quem recebe, mostrado ao convidado
+  cartao: 'https://noivos.casar.com/barbara-e-lucas-07-01-2027#presentes', // lista no Casar.com, para pagar com cartão; vazio = sem o botão
   presentes: [                                  // seção, depois [ícone, nome, valor em reais]
     { secao: 'Viagem a dois', itens: [
       ['aviao', 'Ida e volta', 263],
@@ -449,7 +453,7 @@ var S = {
   [['Branco','#ffffff'],['Bege','#d9c4a3'],['Off-white','#f3ecdc']].map(function(c){return '<li><i style="background-color:'+c[1]+'"></i>'+c[0]+'</li>'}).join('')+'</ul></div></section>'},
  confirmacao:function(){var c=DADOS.confirmar;return '<section class="rsvp" id="confirmar"><h2>Você vem?</h2><p class="lead">O botão abre o WhatsApp da nossa cerimonialista. Complete a mensagem com seu nome, os acompanhantes e a idade das crianças, se houver, e toque em enviar.</p>'+
   '<a class="btn" target="_blank" rel="noopener" href="'+zap(c.mensagem,c.whatsapp)+'">Confirme sua presença até '+c.ate+'</a></section>'},
- presentes:function(){return '<section class="loja" id="presentes"><h2>Lista de presentes</h2><p class="lead">Nossa lojinha é simbólica: escolha um ou mais presentes e o valor chega para nós por Pix. Nenhum produto é entregue.</p><div class="secoes" role="group" aria-label="Seções da lojinha">'+
+ presentes:function(){return '<section class="loja" id="presentes"><h2>Lista de presentes</h2><p class="lead">Nossa lojinha é simbólica: escolha um ou mais presentes e o valor chega para nós por Pix'+(DADOS.cartao?' ou cartão':'')+'. Nenhum produto é entregue.</p><div class="secoes" role="group" aria-label="Seções da lojinha">'+
   DADOS.presentes.map(function(s,k){return '<button type="button" data-s="'+k+'" aria-pressed="'+!k+'">'+s.secao+'</button>'}).join('')+'</div>'+
   (function(i){return DADOS.presentes.map(function(s,k){return '<ul class="itens" aria-label="'+s.secao+'"'+(k?' hidden':'')+'>'+s.itens.map(function(p){var n=i++;return '<li><div class="fig">'+svg('i','0 0 48 48',I[p[0]])+'</div><h3>'+p[1]+'</h3><p>'+brl(p[2])+'</p><button type="button" id="g'+n+'" data-g="'+n+'" aria-pressed="false" aria-label="Escolher '+p[1]+'">Escolher</button></li>'}).join('')+'</ul>'}).join('')})(0)+
   '<button type="button" class="btn ver" id="ver" hidden></button><div class="sacola" id="sacola" aria-live="polite"></div></section>'},
@@ -534,13 +538,14 @@ function mount(root,secoes,op){
     var pinta=function(){
       root.querySelectorAll('[data-g]').forEach(function(b){var on=sel.has(+b.dataset.g);b.setAttribute('aria-pressed',on);b.textContent=on?'Escolhido':'Escolher'});
       var its=[...sel].map(function(i){return LISTA[i]}),tot=its.reduce(function(a,p){return a+p[2]},0),P=DADOS.pix;
+      var cartao=DADOS.cartao?'<div class="cartao-pag"><a class="btn vazado" target="_blank" rel="noopener" href="'+DADOS.cartao+'">Pagar com cartão</a><p class="nota">Abre nossa lista no Casar.com. '+(its.length?'Escolha lá os mesmos presentes; o':'O')+'s valores podem variar alguns reais.</p></div>':'';
       $('#ver').hidden=!its.length;$('#ver').textContent='Ver sacola: '+brl(tot);
-      if(!its.length){$('#sacola').innerHTML='<h3>Sua sacola</h3><p class="nota">Os presentes que você escolher aparecem aqui.</p>';return}
+      if(!its.length){$('#sacola').innerHTML='<h3>Sua sacola</h3><p class="nota">Os presentes que você escolher aparecem aqui.</p>'+cartao;return}
       var temPix=P.chave;
       $('#sacola').innerHTML='<h3>Sua sacola</h3><ul>'+its.map(function(p){return '<li><span>'+p[1]+'</span><span>'+brl(p[2])+'</span></li>'}).join('')+'</ul><div class="total"><span>Total</span><span>'+brl(tot)+'</span></div><div class="pix">'+
         (temPix?'<p class="chave"><small>Chave Pix (celular)</small><b id="cod">'+chaveVista()+'</b></p><button type="button" class="btn" id="copia">Copiar chave Pix</button><p class="nota">No app do seu banco, escolha Pix, cole a chave e digite o valor de '+brl(tot)+'.'+(P.titular?' Quem recebe é '+P.titular+'.':'')+'</p>'
                :'<button type="button" class="btn" disabled>Copiar chave Pix</button><p class="nota">A chave aparece aqui quando os noivos cadastrarem a chave Pix.</p>')+
-        '<p class="nota"><a target="_blank" rel="noopener" href="'+zap('Olá! Escolhi um presente para '+casal()+':\n'+its.map(function(p){return '• '+p[1]+' ('+brl(p[2])+')'}).join('\n')+'\nTotal: '+brl(tot))+'">Avisar os noivos pelo WhatsApp</a></p></div>';
+        '<p class="nota"><a target="_blank" rel="noopener" href="'+zap('Olá! Escolhi um presente para '+casal()+':\n'+its.map(function(p){return '• '+p[1]+' ('+brl(p[2])+')'}).join('\n')+'\nTotal: '+brl(tot))+'">Avisar os noivos pelo WhatsApp</a></p></div>'+cartao;
       var c=$('#copia');if(c)c.onclick=function(){
         navigator.clipboard.writeText(chaveCopia()).then(function(){c.textContent='Chave copiada'},function(){getSelection().selectAllChildren($('#cod'));c.textContent='Chave selecionada, copie'})};
     };

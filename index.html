@@ -155,7 +155,14 @@ body{margin:0;background:var(--papel);color:var(--grafite);font:500 20px/1.5 var
 .cv .salmo .e{left:0}.cv .salmo .d{right:0}
 .cv .salmo blockquote{margin:0 auto;font-size:clamp(28px,3.3vw,44px);line-height:1.3;font-style:italic;text-wrap:balance}
 .cv .salmo cite{display:block;margin-top:18px;font-size:20px;font-style:normal;color:var(--cinza)}
-@media(max-width:699px){.cv .salmo{padding:40px 28px 74vw}.cv .salmo img{width:56vw}}
+/* no celular a paisagem é uma só: as duas metades se sobrepõem no lago e o texto ocupa o céu, ao lado do ramo */
+@media(max-width:699px){
+.cv .salmo{padding:0;height:134vw}
+.cv .salmo img{width:80vw}
+.cv .salmo .d{right:auto;left:52vw}
+.cv .salmo blockquote{position:absolute;left:38vw;right:5vw;top:5vw;margin:0;font-size:6.9vw;line-height:1.24}
+.cv .salmo cite{margin-top:3vw;font-size:max(17px,4.7vw)}
+}
 @media(min-width:700px){.cv .salmo{display:grid;place-items:center;min-height:40vw;padding-block:48px}.cv .salmo img{width:27.5vw}.cv .salmo blockquote{width:42vw}}
 /* A cerimônia */
 .cv .cartao{max-width:640px;margin:48px auto 0;padding:7px;border:1px solid var(--fio);text-align:center}
@@ -193,7 +200,7 @@ body{margin:0;background:var(--papel);color:var(--grafite);font:500 20px/1.5 var
 .cv .capa:focus,.cv .capa button:focus-visible{outline:0}
 .cv .capa button:focus-visible .btn{outline:2px solid var(--eucalipto);outline-offset:4px}
 @media(min-width:700px){.cv .capa img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}}
-@media(max-width:699px){.cv .salmo .d{-webkit-mask-image:linear-gradient(transparent,#000 16%);mask-image:linear-gradient(transparent,#000 16%)}.cv .olho{gap:12px;font-size:16px;letter-spacing:.14em}.cv .olho::before,.cv .olho::after{width:28px}}
+@media(max-width:699px){.cv .salmo .d{-webkit-mask-image:linear-gradient(transparent 37%,#000 46%);mask-image:linear-gradient(transparent 37%,#000 46%)}.cv .olho{gap:12px;font-size:16px;letter-spacing:.14em}.cv .olho::before,.cv .olho::after{width:28px}}
 /* Nossa música */
 .cv .musica{padding:0 28px 64px;text-align:center}
 .cv .musica p{margin:0;font-size:18px;font-style:italic;color:var(--cinza)}

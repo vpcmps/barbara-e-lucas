@@ -351,7 +351,7 @@ function mount(root,secoes,op){
 
   if($('.conta')){
     var tique=function(){
-      var ms=new Date(DADOS.data)-Date.now();
+      var ms=new Date(DADOS.data.replace(/T\d\d:\d\d:\d\d/,'T00:00:00'))-Date.now();   // até a virada para o dia, igual ao Casar.com
       if(ms<=0){$('.conta h2').textContent=ms>-864e5?'É hoje!':'Nós dissemos sim';$('.conta ul').hidden=true;return clearInterval(t)}
       var s=ms/1e3|0,v={dias:s/86400|0,horas:s/3600%24|0,minutos:s/60%60|0,segundos:s%60};
       root.querySelectorAll('[data-u]').forEach(function(e){var u=e.dataset.u;e.textContent=v[u];e.nextSibling.textContent=v[u]===1?u.slice(0,-1):u});

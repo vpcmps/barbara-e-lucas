@@ -145,6 +145,8 @@ body{margin:0;background:var(--papel);color:var(--grafite);font:500 20px/1.5 var
 .cv .aneis{display:block;width:76px;margin:36px auto 18px;fill:none;stroke:var(--eucalipto);stroke-width:1;stroke-linejoin:round}
 .cv .bilhete .lead{font-size:22px}
 .cv .assina{margin-top:30px!important;font-size:36px;line-height:1.2;font-style:italic;color:var(--eucalipto)}
+/* tela estreita: título, retrato e depois o texto */
+@media(max-width:899px){.cv .bilhete{display:flex;flex-direction:column}.cv .bilhete .txt{display:contents}.cv .bilhete .retrato{order:1;margin-top:32px}.cv .bilhete .lead,.cv .bilhete .assina{order:2}}
 @media(max-width:699px){.cv .bilhete{padding-top:28px}.cv .retrato{width:calc(100% + 32px);margin-inline:-16px}}
 @media(min-width:900px){.cv .bilhete{display:grid;grid-template-columns:minmax(0,520px) minmax(0,480px);justify-content:center;align-items:center;gap:72px}.cv .aneis{margin-top:0}}
 /* Versículo: colunas da aquarela nas laterais, texto no meio */
